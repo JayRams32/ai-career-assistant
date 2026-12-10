@@ -1,11 +1,13 @@
 
 from fastapi import FastAPI, UploadFile, File, HTTPException
+from pydantic import BaseModel
 from pathlib import Path
 from uuid import uuid4
 import tempfile
 
 from backend.app.services.resume_parser import extract_text_from_pdf
 from backend.app.services.resume_analyzer import analyze_resume
+from backend.app.services.job_analyzer import analyze_job_description
 
 
 app = FastAPI(
@@ -13,6 +15,11 @@ app = FastAPI(
     description="An intelligent career development platform.",
     version="1.0.0"
 )
+
+
+class JobAnalysisRequest(BaseModel):
+    resume_skills: list[str]
+    job_description: str
 
 
 @app.get("/")
@@ -93,3 +100,24 @@ async def upload_resume(file: UploadFile = File(...)):
 
     finally:
         temp_path.unlink(missing_ok=True)
+
+
+@app.post("/jobs/analyze")
+def analyze_job(request: JobAnalysisRequest):
+
+    if not request.job_description.strip():
+        raise HTTPException(
+            status_code=400,
+            detail="Job description cannot be empty."
+        )
+
+    if not request.resume_skills:
+        raise HTTPException(
+            status_code=400,
+            detail="Resume skills cannot be empty."
+        )
+
+    return analyze_job_description(
+        request.resume_skills,
+        request.job_description
+    )

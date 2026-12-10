@@ -2,15 +2,45 @@
 import re
 
 
-TECHNICAL_SKILLS = [
-    "Python", "Java", "JavaScript", "SQL",
-    "HTML", "CSS", "FastAPI", "Django",
-    "Flask", "Spring Boot", "React", "Node.js",
-    "PostgreSQL", "MySQL", "MongoDB", "Git",
-    "GitHub", "Docker", "AWS", "Azure",
-    "Machine Learning", "Data Analysis",
-    "Power BI", "Excel", "C++", "C#", "PHP"
-]
+SKILL_ALIASES = {
+    "Python": ["python"],
+    "Java": ["java"],
+    "JavaScript": ["javascript", "js"],
+    "SQL": ["sql", "structured query language"],
+    "HTML": ["html", "html5"],
+    "CSS": ["css", "css3"],
+    "FastAPI": ["fastapi", "fast api"],
+    "Django": ["django"],
+    "Flask": ["flask"],
+    "Spring Boot": ["spring boot"],
+    "React": ["react", "react.js"],
+    "Node.js": ["node.js", "nodejs"],
+    "PostgreSQL": ["postgresql", "postgres"],
+    "MySQL": ["mysql"],
+    "MongoDB": ["mongodb"],
+    "Git": ["git"],
+    "GitHub": ["github"],
+    "Docker": ["docker", "containerization"],
+    "AWS": ["aws", "amazon web services"],
+    "Azure": ["azure", "microsoft azure"],
+    "Machine Learning": ["machine learning", "ml"],
+    "Data Analysis": ["data analysis", "data analytics"],
+    "Power BI": ["power bi"],
+    "Excel": ["excel", "microsoft excel"],
+    "C++": ["c++"],
+    "C#": ["c#"],
+    "PHP": ["php"],
+    "REST API": ["rest api", "rest apis", "restful api", "restful apis"],
+    "API Development": ["api development", "building apis"],
+    "Database Management": [
+        "database management",
+        "database administration",
+        "database design"
+    ],
+}
+
+
+TECHNICAL_SKILLS = list(SKILL_ALIASES.keys())
 
 
 SECTION_HEADINGS = {
@@ -34,7 +64,9 @@ SECTION_HEADINGS = {
 
 
 def extract_contact_information(text: str) -> dict:
-    email_pattern = r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b"
+    email_pattern = (
+        r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b"
+    )
     phone_pattern = r"(?<!\w)(?:\+?\d[\d\s().-]{7,}\d)(?!\w)"
 
     emails = re.findall(email_pattern, text)
@@ -49,11 +81,13 @@ def extract_contact_information(text: str) -> dict:
 def extract_skills(text: str) -> list:
     found_skills = []
 
-    for skill in TECHNICAL_SKILLS:
-        pattern = r"(?<!\w)" + re.escape(skill) + r"(?!\w)"
+    for skill, aliases in SKILL_ALIASES.items():
+        for alias in aliases:
+            pattern = r"(?<!\w)" + re.escape(alias) + r"(?!\w)"
 
-        if re.search(pattern, text, re.IGNORECASE):
-            found_skills.append(skill)
+            if re.search(pattern, text, re.IGNORECASE):
+                found_skills.append(skill)
+                break
 
     return found_skills
 

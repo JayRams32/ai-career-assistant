@@ -1,14 +1,36 @@
 
 from fastapi import FastAPI, UploadFile, File, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from pathlib import Path
 from uuid import uuid4
+from typing import Optional
+from backend.app.services.interview_analyzer import generate_interview_questions
+from backend.app.services.linkedin_analyzer import optimise_linkedin_profile
 import tempfile
 
 from backend.app.services.resume_parser import extract_text_from_pdf
 from backend.app.services.resume_analyzer import analyze_resume
 from backend.app.services.job_analyzer import analyze_job_description
+from backend.app.services.ai_service import generate_resume_feedback
 
+class JobAnalysisRequest(BaseModel):
+    resume_skills: list[str]
+    job_description: str
+
+
+class ResumeFeedbackRequest(BaseModel):
+    resume_text: str
+    job_description: Optional[str] = None
+
+
+class InterviewRequest(BaseModel):
+    resume_skills: list[str]
+    job_description: str
+    resume_text: Optional[str] = None
+
+class LinkedInRequest(BaseModel):
+    profile_text: str
 
 app = FastAPI(
     title="AI Career Assistant",
@@ -16,10 +38,26 @@ app = FastAPI(
     version="1.0.0"
 )
 
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://127.0.0.1:5500",
+        "http://localhost:5500"
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 
 class JobAnalysisRequest(BaseModel):
     resume_skills: list[str]
     job_description: str
+
+
+class ResumeFeedbackRequest(BaseModel):
+    resume_text: str
+    job_description: Optional[str] = None
 
 
 @app.get("/")
@@ -33,39 +71,25 @@ def home():
 
 @app.get("/health")
 def health_check():
-    return {
-        "status": "healthy"
-    }
+    return {"status": "healthy"}
 
 
 @app.post("/resume/upload")
 async def upload_resume(file: UploadFile = File(...)):
 
     if not file.filename or Path(file.filename).suffix.lower() != ".pdf":
-        raise HTTPException(
-            status_code=400,
-            detail="Only PDF files are supported."
-        )
+        raise HTTPException(400, "Only PDF files are supported.")
 
     if file.content_type != "application/pdf":
-        raise HTTPException(
-            status_code=400,
-            detail="Please upload a valid PDF file."
-        )
+        raise HTTPException(400, "Please upload a valid PDF file.")
 
     content = await file.read()
 
     if not content:
-        raise HTTPException(
-            status_code=400,
-            detail="The uploaded file is empty."
-        )
+        raise HTTPException(400, "The uploaded file is empty.")
 
     if len(content) > 5 * 1024 * 1024:
-        raise HTTPException(
-            status_code=413,
-            detail="Maximum file size is 5 MB."
-        )
+        raise HTTPException(413, "Maximum file size is 5 MB.")
 
     temp_path = Path(tempfile.gettempdir()) / f"{uuid4()}.pdf"
 
@@ -76,8 +100,8 @@ async def upload_resume(file: UploadFile = File(...)):
 
         if not extracted_text:
             raise HTTPException(
-                status_code=422,
-                detail="No readable text found in this PDF."
+                422,
+                "No readable text found in this PDF."
             )
 
         analysis = analyze_resume(extracted_text)
@@ -93,10 +117,7 @@ async def upload_resume(file: UploadFile = File(...)):
         raise
 
     except Exception:
-        raise HTTPException(
-            status_code=422,
-            detail="Could not process this PDF."
-        )
+        raise HTTPException(422, "Could not process this PDF.")
 
     finally:
         temp_path.unlink(missing_ok=True)
@@ -104,6 +125,46 @@ async def upload_resume(file: UploadFile = File(...)):
 
 @app.post("/jobs/analyze")
 def analyze_job(request: JobAnalysisRequest):
+
+    if not request.job_description.strip():
+        raise HTTPException(400, "Job description cannot be empty.")
+
+    if not request.resume_skills:
+        raise HTTPException(400, "Resume skills cannot be empty.")
+
+    return analyze_job_description(
+        request.resume_skills,
+        request.job_description
+    )
+
+
+@app.post("/ai/resume-feedback")
+def resume_feedback(request: ResumeFeedbackRequest):
+
+    if not request.resume_text.strip():
+        raise HTTPException(400, "Resume text cannot be empty.")
+
+    try:
+        feedback = generate_resume_feedback(
+            request.resume_text,
+            request.job_description or ""
+        )
+
+        return {
+            "status": "success",
+            "feedback": feedback
+        }
+
+    except Exception as e:
+        print(f"AI SERVICE ERROR: {type(e).__name__}: {e}")
+
+        raise HTTPException(
+            status_code=502,
+            detail="AI resume analysis failed. Check the server logs."
+        )
+
+@app.post("/interview/generate")
+def generate_interview(request: InterviewRequest):
 
     if not request.job_description.strip():
         raise HTTPException(
@@ -117,7 +178,18 @@ def analyze_job(request: JobAnalysisRequest):
             detail="Resume skills cannot be empty."
         )
 
-    return analyze_job_description(
+    return generate_interview_questions(
         request.resume_skills,
-        request.job_description
+        request.job_description,
+        request.resume_text or ""
     )
+
+@app.post("/linkedin/optimise")
+def optimise_linkedin(request: LinkedInRequest):
+    if not request.profile_text.strip():
+        raise HTTPException(
+            status_code=400,
+            detail="LinkedIn profile text cannot be empty."
+        )
+
+    return optimise_linkedin_profile(request.profile_text)

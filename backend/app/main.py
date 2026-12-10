@@ -1,9 +1,12 @@
+
 from fastapi import FastAPI, UploadFile, File, HTTPException
 from pathlib import Path
 from uuid import uuid4
 import tempfile
 
 from backend.app.services.resume_parser import extract_text_from_pdf
+from backend.app.services.resume_analyzer import analyze_resume
+
 
 app = FastAPI(
     title="AI Career Assistant",
@@ -23,11 +26,14 @@ def home():
 
 @app.get("/health")
 def health_check():
-    return {"status": "healthy"}
+    return {
+        "status": "healthy"
+    }
 
 
 @app.post("/resume/upload")
 async def upload_resume(file: UploadFile = File(...)):
+
     if not file.filename or Path(file.filename).suffix.lower() != ".pdf":
         raise HTTPException(
             status_code=400,
@@ -43,15 +49,22 @@ async def upload_resume(file: UploadFile = File(...)):
     content = await file.read()
 
     if not content:
-        raise HTTPException(status_code=400, detail="The uploaded file is empty.")
+        raise HTTPException(
+            status_code=400,
+            detail="The uploaded file is empty."
+        )
 
     if len(content) > 5 * 1024 * 1024:
-        raise HTTPException(status_code=413, detail="Maximum file size is 5 MB.")
+        raise HTTPException(
+            status_code=413,
+            detail="Maximum file size is 5 MB."
+        )
 
     temp_path = Path(tempfile.gettempdir()) / f"{uuid4()}.pdf"
 
     try:
         temp_path.write_bytes(content)
+
         extracted_text = extract_text_from_pdf(str(temp_path))
 
         if not extracted_text:
@@ -60,10 +73,13 @@ async def upload_resume(file: UploadFile = File(...)):
                 detail="No readable text found in this PDF."
             )
 
+        analysis = analyze_resume(extracted_text)
+
         return {
             "filename": file.filename,
-            "message": "Resume uploaded and processed successfully.",
-            "extracted_text": extracted_text
+            "message": "Resume uploaded and analyzed successfully.",
+            "extracted_text": extracted_text,
+            "analysis": analysis
         }
 
     except HTTPException:

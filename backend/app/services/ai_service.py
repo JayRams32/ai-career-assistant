@@ -4,26 +4,28 @@ import os
 from dotenv import load_dotenv
 from openai import OpenAI
 
-
 load_dotenv()
-
-api_key = os.getenv("OPENAI_API_KEY")
-
-if not api_key:
-    raise ValueError("OPENAI_API_KEY is missing. Check your .env file.")
-
-client = OpenAI(api_key=api_key)
 
 
 def generate_resume_feedback(resume_text: str, job_description: str = "") -> str:
     """
-    Generate AI-powered feedback for a candidate's resume.
+    Generate optional AI-powered resume feedback.
+    Requires a valid OpenAI API key.
     """
+
+    api_key = os.getenv("OPENAI_API_KEY")
+
+    if not api_key:
+        return (
+            "AI feedback is currently unavailable because no OpenAI API key "
+            "has been configured. Your resume analysis and other platform "
+            "features remain available."
+        )
+
+    client = OpenAI(api_key=api_key)
 
     prompt = f"""
     You are an experienced professional career advisor and technical recruiter.
-
-    Analyze the candidate's resume carefully.
 
     RESUME:
     {resume_text}
@@ -32,7 +34,6 @@ def generate_resume_feedback(resume_text: str, job_description: str = "") -> str
     {job_description if job_description else "No specific job description provided."}
 
     Provide your assessment using these sections:
-
     1. Overall Resume Assessment
     2. Key Strengths
     3. Weaknesses and Missing Information
@@ -42,8 +43,6 @@ def generate_resume_feedback(resume_text: str, job_description: str = "") -> str
 
     Be specific, honest and constructive.
     Do not invent qualifications, skills or experience.
-    Distinguish between information that is missing and information
-    that is genuinely absent.
     """
 
     response = client.chat.completions.create(

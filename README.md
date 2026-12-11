@@ -1,39 +1,51 @@
 # CareerOS — AI Career Assistant
 
-A full-stack career analysis platform that helps job seekers understand their resume, evaluate job compatibility, prepare for interviews, and improve their LinkedIn profiles.
+**A full-stack career development platform for smarter job applications.**
 
-Built with Python, FastAPI, HTML, CSS, and JavaScript.
+CareerOS helps job seekers analyse their resumes, understand job requirements, prepare for interviews, and improve their LinkedIn profiles.
+
+<p align="center">
+
+**[Live Demo](https://careeros-jay.netlify.app/) · [API Documentation](https://careeros-api-fd93.onrender.com/docs) · [GitHub Repository](https://github.com/JayRams32/ai-career-assistant)**
+
+</p>
+
+## Overview
+
+Finding a job involves more than submitting a CV. Candidates need to understand their strengths, identify skill gaps, prepare for interviews, and present themselves professionally.
+
+CareerOS brings these tasks together in one platform.
 
 ## Features
 
-### 1. Resume Analysis
-- Upload PDF resumes.
+### 01. Resume Analysis
+- Upload and analyse PDF resumes.
 - Extract contact information and technical skills.
 - Identify education, experience, projects, and certifications.
-- Receive a structured resume assessment.
+- Generate a structured resume assessment.
 
-### 2. Job Compatibility Analysis
+### 02. Job Compatibility Analysis
 - Compare resume skills against a job description.
 - Calculate a weighted compatibility score.
 - Identify matching and missing skills.
 - Highlight required skills that need improvement.
 
-### 3. Interview Preparation
-- Generate technical interview questions based on job requirements.
-- Prepare behavioural questions.
+### 03. Interview Preparation
+- Generate technical questions based on job requirements.
+- Prepare behavioural interview questions.
 - Generate project-related questions.
-- Help candidates identify areas to study.
+- Identify areas candidates should study.
 
-### 4. LinkedIn Profile Optimisation
+### 04. LinkedIn Profile Optimisation
 - Analyse pasted LinkedIn profile content.
 - Detect technical skills.
-- Suggest a stronger professional headline.
+- Suggest a professional headline.
 - Generate an improved About section.
-- Provide recommendations for profile improvement.
+- Provide profile improvement recommendations.
 
 ## Technology Stack
 
-| Area | Technology |
+| Area | Technologies |
 |---|---|
 | Backend | Python, FastAPI |
 | Frontend | HTML5, CSS3, JavaScript |
@@ -41,42 +53,30 @@ Built with Python, FastAPI, HTML, CSS, and JavaScript.
 | Data validation | Pydantic |
 | Testing | pytest |
 | API documentation | Swagger UI |
-| Version control | Git and GitHub |
+| Version control | Git, GitHub |
+| Backend hosting | Render |
+| Frontend hosting | Netlify |
 
-## Project Structure
+## Architecture
 
-```text
-ai-career-assistant/
-│
-├── backend/
-│   ├── app/
-│   │   ├── main.py
-│   │   └── services/
-│   │       ├── resume_parser.py
-│   │       ├── resume_analyzer.py
-│   │       ├── job_analyzer.py
-│   │       ├── ai_service.py
-│   │       ├── interview_analyzer.py
-│   │       └── linkedin_analyzer.py
-│   │
-│   └── tests/
-│
-├── frontend/
-│   ├── index.html
-│   ├── css/
-│   │   └── style.css
-│   └── js/
-│       └── app.js
-│
-├── docs/
-├── .gitignore
-└── README.md
-```
+The application uses a separate frontend and backend.
 
-## Getting Started
+- **Frontend:** Responsive web interface built with HTML, CSS, and JavaScript.
+- **Backend:** REST API built with Python and FastAPI.
+- **Processing:** Dedicated services handle resume parsing, skill extraction, job matching, interview preparation, and LinkedIn optimisation.
+
+## Live Deployment
+
+- **Application:** https://careeros-jay.netlify.app/
+- **Backend API:** https://careeros-api-fd93.onrender.com
+- **API documentation:** https://careeros-api-fd93.onrender.com/docs
+- **Health check:** https://careeros-api-fd93.onrender.com/health
+
+*Note: The free Render instance may take a little longer to respond after a period of inactivity.*
+
+## Running Locally
 
 ### Requirements
-
 - Python 3.9 or later
 - Git
 - A modern web browser
@@ -88,7 +88,7 @@ git clone https://github.com/JayRams32/ai-career-assistant.git
 cd ai-career-assistant
 ```
 
-### 2. Create a virtual environment
+### 2. Create and activate a virtual environment
 
 ```bash
 python3 -m venv .venv
@@ -98,7 +98,7 @@ source .venv/bin/activate
 ### 3. Install dependencies
 
 ```bash
-pip install fastapi uvicorn python-multipart pypdf python-dotenv openai pytest
+pip install -r requirements.txt
 ```
 
 ### 4. Start the backend
@@ -118,13 +118,19 @@ API documentation: `http://127.0.0.1:8000/docs`
 Open a second terminal:
 
 ```bash
-cd ~/DeveloperJ/ai-career-assistant/frontend
+cd frontend
 python3 -m http.server 5500
 ```
 
-Open the application:
+Open `http://127.0.0.1:5500` in your browser.
 
-`http://127.0.0.1:5500`
+For local development, change `API_BASE_URL` in `frontend/js/app.js` to:
+
+```javascript
+const API_BASE_URL = "http://127.0.0.1:8000";
+```
+
+For the deployed version, use the Render backend URL.
 
 ## API Endpoints
 
@@ -136,11 +142,11 @@ Open the application:
 | POST | `/jobs/analyze` | Analyse job compatibility |
 | POST | `/interview/generate` | Generate interview questions |
 | POST | `/linkedin/optimise` | Optimise LinkedIn profile content |
-| POST | `/ai/resume-feedback` | Optional OpenAI-powered resume feedback |
+| POST | `/ai/resume-feedback` | Optional OpenAI resume feedback |
 
-## Running Tests
+## Testing
 
-From the project root:
+Run the automated tests from the project root:
 
 ```bash
 python -m pytest -v
@@ -148,11 +154,11 @@ python -m pytest -v
 
 ## Implementation Notes
 
-CareerOS combines structured resume extraction, skill matching, and rule-based recommendations.
+CareerOS currently uses structured resume extraction, skill matching, weighted scoring, and rule-based recommendations for its core features.
 
-The current resume, job matching, interview preparation, and LinkedIn optimisation features run locally without requiring paid AI API access.
+Resume analysis, job matching, interview preparation, and LinkedIn optimisation do not require paid AI API access.
 
-The optional OpenAI feedback endpoint requires a valid API key and available API credits.
+An optional OpenAI integration is available for AI-generated resume feedback. It requires a valid API key and available API credits.
 
 ## Future Improvements
 
@@ -161,7 +167,7 @@ The optional OpenAI feedback endpoint requires a valid API key and available API
 - Persistent database storage.
 - More advanced semantic job matching.
 - AI-powered interview simulations.
-- Deployment with a public application URL.
+- Additional career analytics and recommendations.
 
 ## Author
 
@@ -169,7 +175,7 @@ The optional OpenAI feedback endpoint requires a valid API key and available API
 
 Computer Science Student | Aspiring Software Developer
 
-GitHub: [JayRams32](https://github.com/JayRams32)
+[GitHub](https://github.com/JayRams32)
 
 ---
 

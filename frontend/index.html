@@ -4,374 +4,191 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CareerAI | Career Assistant</title>
+    <title>CareerOS — Career Intelligence</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
-    <script src="js/app.js" defer></script>
 </head>
 <body>
 
-<div class="app-layout">
-
+<div class="app-shell">
     <aside class="sidebar">
-        <div class="brand">
-            <div class="brand-icon">C</div>
-            <span>CareerAI</span>
-        </div>
+        <a href="#" class="brand"><span class="brand-icon">C.</span> CAREER<span class="lime">OS</span></a>
 
-        <div class="nav-label">WORKSPACE</div>
-
-        <a href="#" class="nav-item active">
-            <span>▦</span> Dashboard
-        </a>
-
-        <a href="#resume-section" class="nav-item">
-            <span>▤</span> Resume Analysis
-        </a>
-
-        <a href="#job-section" class="nav-item">
-            <span>⌕</span> Job Matching
-        </a>
+        <div class="side-label">WORKSPACE</div>
+        <a href="#overview" class="nav-link active">◈ Overview</a>
+        <a href="#resume-section" class="nav-link">▤ Resume analysis</a>
+        <a href="#job-section" class="nav-link">◎ Job matching</a>
+        <a href="#interview-section" class="nav-link">✳ Interview prep</a>
+        <a href="#linkedin-section" class="nav-link">↗ LinkedIn optimiser</a>
 
         <div class="sidebar-bottom">
-            <div class="profile-avatar">JD</div>
-            <div>
-                <strong>Career Workspace</strong>
-                <small>Personal account</small>
+            <div class="sidebar-card">
+                <span class="lime">✦ YOUR NEXT MOVE</span>
+                <p>Your career deserves more than an ordinary CV.</p>
             </div>
+            <span class="version">CAREEROS · VERSION 1.0</span>
         </div>
     </aside>
 
-    <main class="main-content">
-
+    <main class="main-content" id="overview">
         <header class="topbar">
             <div>
-                <span class="breadcrumb">Workspace / Dashboard</span>
-                <h1>Career Dashboard</h1>
+                <span class="eyebrow">CAREER INTELLIGENCE PLATFORM</span>
+                <div class="top-title">Your career command centre.</div>
             </div>
-
-            <div class="status-pill">
+            <div class="top-right">
                 <span class="status-dot"></span>
-                System online
+                <span>System operational</span>
+                <div class="avatar">C</div>
             </div>
         </header>
 
-        <section class="welcome-section">
-            <div>
-                <p class="eyebrow">YOUR CAREER, YOUR NEXT MOVE</p>
-                <h2>Build a stronger career profile.</h2>
-                <p class="muted">
-                    Analyse your resume and discover how well you match
-                    your next opportunity.
-                </p>
+        <section class="hero">
+            <div class="hero-copy">
+                <span class="pill"><span class="status-dot"></span> YOUR FUTURE STARTS HERE</span>
+                <h1>BUILD YOUR<br> <span class="lime">NEXT</span> MOVE.</h1>
+                <p>Analyse your potential. Discover opportunities. Prepare to stand out. Everything your career needs, in one place.</p>
+                <a href="#resume-section" class="hero-button">Explore career tools <span>↗</span></a>
             </div>
+            <div class="hero-art">
+                <div class="orbit orbit-one"></div>
+                <div class="orbit orbit-two"></div>
+                <div class="hero-core">C<span>✦</span></div>
+                <div class="float-card float-one">✦ <b>CAREER</b><br><small>INTELLIGENCE</small></div>
+                <div class="float-card float-two"><span class="lime">01</span> ANALYSE</div>
+                <div class="float-card float-three"><span class="orange">02</span> EVOLVE</div>
+            </div>
+            <div class="hero-index">01 / 04 — CAREER INTELLIGENCE</div>
         </section>
 
         <section class="stats-grid">
-
-            <div class="stat-card">
-                <span class="stat-label">Resume status</span>
-                <strong id="resume-status">Not uploaded</strong>
-                <small>Your latest resume</small>
-            </div>
-
-            <div class="stat-card">
-                <span class="stat-label">Skills detected</span>
-                <strong id="skills-count">0</strong>
+            <article class="stat-card">
+                <span class="stat-icon green-bg">▤</span>
+                <p>RESUME STATUS</p>
+                <h2 id="resume-status">Not uploaded</h2>
+                <small>Upload a PDF to begin</small>
+            </article>
+            <article class="stat-card">
+                <span class="stat-icon purple-bg">✳</span>
+                <p>SKILLS DETECTED</p>
+                <h2 id="skills-count">0</h2>
                 <small>Technical skills identified</small>
-            </div>
-
-            <div class="stat-card">
-                <span class="stat-label">Job match</span>
-                <strong id="match-stat">--%</strong>
-                <small>Based on job requirements</small>
-            </div>
-
+            </article>
+            <article class="stat-card">
+                <span class="stat-icon orange-bg">◎</span>
+                <p>JOB COMPATIBILITY</p>
+                <h2 id="match-stat">—</h2>
+                <small>Based on your target role</small>
+            </article>
         </section>
 
-        <section class="workspace-grid">
-
-            <div class="panel" id="resume-section">
-                <div class="panel-heading">
-                    <div>
-                        <p class="eyebrow">STEP 01</p>
-                        <h3>Upload your resume</h3>
-                    </div>
-                    <span class="panel-icon">↥</span>
-                </div>
-
-                <p class="muted">
-                    Upload your PDF resume to extract your skills,
-                    education and experience.
-                </p>
-
-                <label for="resume-file" class="upload-area" id="upload-area">
-                    <div class="upload-icon">↑</div>
-                    <strong>Click to upload your resume</strong>
-                    <span>PDF files only · Maximum 5 MB</span>
-                </label>
-
-                <input
-                    type="file"
-                    id="resume-file"
-                    accept=".pdf,application/pdf"
-                    hidden
-                >
-
-                <p id="file-name" class="file-name"></p>
-
-                <button class="primary-button" id="upload-button">
-                    Analyse Resume
-                </button>
-
-                <div id="upload-message" class="message"></div>
-            </div>
-
-            <div class="panel" id="job-section">
-                <div class="panel-heading">
-                    <div>
-                        <p class="eyebrow">STEP 02</p>
-                        <h3>Analyse a job</h3>
-                    </div>
-                    <span class="panel-icon">⌕</span>
-                </div>
-
-                <p class="muted">
-                    Paste the job description to compare its
-                    requirements against your resume.
-                </p>
-
-                <label for="job-description" class="field-label">
-                    Job description
-                </label>
-
-                <textarea
-                    id="job-description"
-                    placeholder="Paste the full job description here..."
-                ></textarea>
-
-                <button class="primary-button" id="analyse-job-button">
-                    Find My Skill Gaps
-                </button>
-
-                <div id="job-message" class="message"></div>
-            </div>
-
+        <section class="section-heading" id="resume-section">
+            <div><span class="eyebrow">01 — YOUR FOUNDATION</span><h2>Resume intelligence<span class="lime">.</span></h2></div>
+            <span class="section-number">01</span>
         </section>
 
-        <section class="panel results-panel" id="results-section">
-
-            <div class="panel-heading">
-                <div>
-                    <p class="eyebrow">YOUR RESULTS</p>
-                    <h3>Career Analysis</h3>
+        <section class="panel upload-panel">
+            <div class="panel-intro">
+                <div class="panel-icon green-bg">▤</div>
+                <div><h3>Analyse your resume</h3><p>Upload your PDF and uncover the skills and experience already in your profile.</p></div>
+            </div>
+            <label class="upload-zone" for="resume-file" id="drop-zone">
+                <span class="upload-symbol">↑</span>
+                <strong>Drop your resume here</strong>
+                <span>or click to browse · PDF · Maximum 5MB</span>
+                <span id="file-name" class="file-name">No file selected</span>
+            </label>
+            <input type="file" id="resume-file" accept=".pdf,application/pdf" hidden>
+            <button class="primary-button" id="upload-button">Analyse resume <span>↗</span></button>
+            <div id="upload-message" class="message"></div>
+            <div id="resume-results" class="resume-details" hidden>
+                <h3>Detected skills</h3>
+                <div id="resume-skills" class="skill-list"></div>
+                <div class="detail-grid">
+                    <div><h4>Education</h4><div id="education-content"></div></div>
+                    <div><h4>Experience</h4><div id="experience-content"></div></div>
+                    <div><h4>Projects</h4><div id="projects-content"></div></div>
+                    <div><h4>Certifications</h4><div id="certifications-content"></div></div>
                 </div>
-                <span class="results-label">Live results</span>
             </div>
+        </section>
 
-            <div id="empty-results" class="empty-state">
-                <div class="empty-icon">⌁</div>
-                <strong>Your analysis will appear here.</strong>
-                <p>Upload a resume and analyse a job description to get started.</p>
+        <section class="section-heading" id="job-section">
+            <div><span class="eyebrow">02 — FIND YOUR FIT</span><h2>Job compatibility<span class="lime">.</span></h2></div>
+            <span class="section-number">02</span>
+        </section>
+
+        <section class="panel">
+            <div class="panel-intro">
+                <div class="panel-icon purple-bg">◎</div>
+                <div><h3>Match your next opportunity</h3><p>Compare your resume against a job description and discover where you stand.</p></div>
             </div>
-
+            <label for="job-description">JOB DESCRIPTION</label>
+            <textarea id="job-description" rows="7" placeholder="Paste the job description here..."></textarea>
+            <button class="primary-button" id="analyse-job-button">Calculate job match <span>↗</span></button>
+            <div id="job-message" class="message"></div>
+            <div id="empty-results" class="empty-state">Upload your resume and analyse a job to see your compatibility.</div>
             <div id="analysis-results" hidden>
-
-                <div class="match-overview">
-                    <div class="match-circle" id="match-circle">
-                        <div>
-                            <strong id="match-percentage">0%</strong>
-                            <small>Match</small>
-                        </div>
-                    </div>
-
-                    <div>
-                        <h4>Job compatibility</h4>
-                        <p class="muted" id="match-summary">
-                            Your results will appear here.
-                        </p>
-                    </div>
+                <div class="match-display">
+                    <div><span class="eyebrow">YOUR COMPATIBILITY SCORE</span><h2 id="match-percentage">0%</h2><p id="match-summary"></p></div>
+                    <div class="match-ring"><span id="match-ring-value">0%</span></div>
                 </div>
-
-                
-<div class="skills-grid">
-
-    <div>
-        <h4 class="success-heading">Matching skills</h4>
-        <div id="matching-skills" class="skill-list"></div>
-    </div>
-
-    <div>
-        <h4 class="danger-heading">Missing skills</h4>
-        <div id="missing-skills" class="skill-list"></div>
-    </div>
-
-    <div>
-        <h4>Missing essential skills</h4>
-        <div id="required-missing-skills" class="skill-list"></div>
-    </div>
-
-    <div>
-        <h4>Missing preferred skills</h4>
-        <div id="preferred-missing-skills" class="skill-list"></div>
-    </div>
-
-</div>
-
-<div class="recommendations">
-    <h4>Recommended next steps</h4>
-    <ul id="recommendations-list"></ul>
-</div>
-
-
-                    <div>
-                        <h4 class="success-heading">
-                            Matching skills
-                        </h4>
-                        <div id="matching-skills" class="skill-list"></div>
-                    </div>
-
-                    <div>
-                        <h4 class="danger-heading">
-                            Skills to develop
-                        </h4>
-                        <div id="missing-skills" class="skill-list"></div>
-                    </div>
-
+                <div class="result-grid">
+                    <div><h4 class="lime">Matching skills</h4><div id="matching-skills" class="skill-list"></div></div>
+                    <div><h4 class="orange">Missing skills</h4><div id="missing-skills" class="skill-list"></div></div>
+                    <div><h4>Required skills to develop</h4><div id="required-missing-skills" class="skill-list"></div></div>
+                    <div><h4>Preferred skills to develop</h4><div id="preferred-missing-skills" class="skill-list"></div></div>
                 </div>
-
-            </div>
-
-        </section>
-
-        <section class="panel resume-details" id="resume-results" hidden>
-            <div class="panel-heading">
-                <div>
-                    <p class="eyebrow">RESUME BREAKDOWN</p>
-                    <h3>Extracted Information</h3>
-                </div>
-            </div>
-
-            <h4>Technical skills</h4>
-            <div id="resume-skills" class="skill-list"></div>
-
-            <div class="resume-sections-grid">
-                <div>
-                    <h4>Education</h4>
-                    <p id="education-content"></p>
-                </div>
-
-                <div>
-                    <h4>Experience</h4>
-                    <p id="experience-content"></p>
-                </div>
-
-                <div>
-                    <h4>Projects</h4>
-                    <p id="projects-content"></p>
-                </div>
-
-                <div>
-                    <h4>Certifications</h4>
-                    <p id="certifications-content"></p>
-                </div>
+                <div class="recommendations"><h4>Recommended next steps</h4><ul id="recommendations-list"></ul></div>
             </div>
         </section>
 
-<section class="panel interview-panel" id="interview-section">
+        <section class="section-heading" id="interview-section">
+            <div><span class="eyebrow">03 — PREPARE TO PERFORM</span><h2>Interview lab<span class="lime">.</span></h2></div>
+            <span class="section-number">03</span>
+        </section>
 
-    <div class="panel-heading">
-        <div>
-            <p class="eyebrow">STEP 03</p>
-            <h3>Interview Preparation</h3>
-        </div>
-        <span class="panel-icon">✦</span>
-    </div>
+        <section class="panel">
+            <div class="panel-intro">
+                <div class="panel-icon orange-bg">✳</div>
+                <div><h3>Get interview-ready</h3><p>Generate technical, behavioural and project questions based on your target job.</p></div>
+            </div>
+            <button class="primary-button" id="generate-interview-button">Generate interview questions <span>↗</span></button>
+            <div id="interview-message" class="message"></div>
+            <div id="interview-results" hidden>
+                <div class="result-banner"><strong id="interview-count">0 questions</strong><span>PERSONALISED PREPARATION</span></div>
+                <div id="interview-questions"></div>
+                <div class="recommendations"><h4>Preparation advice</h4><p id="preparation-advice"></p></div>
+            </div>
+        </section>
 
-    <p class="muted">
-        Generate interview questions based on your target job
-        and prepare for your next opportunity.
-    </p>
+        <section class="section-heading" id="linkedin-section">
+            <div><span class="eyebrow">04 — OWN YOUR PRESENCE</span><h2>LinkedIn studio<span class="lime">.</span></h2></div>
+            <span class="section-number">04</span>
+        </section>
 
-    <button class="primary-button" id="generate-interview-button">
-        Generate Interview Questions
-    </button>
+        <section class="panel">
+            <div class="panel-intro">
+                <div class="panel-icon green-bg">↗</div>
+                <div><h3>Optimise your professional presence</h3><p>Analyse your LinkedIn profile and discover ways to improve your positioning.</p></div>
+            </div>
+            <label for="linkedin-profile">LINKEDIN PROFILE CONTENT</label>
+            <textarea id="linkedin-profile" rows="8" placeholder="Paste your LinkedIn headline, About section, experience, education and skills..."></textarea>
+            <button class="primary-button" id="optimise-linkedin-button">Optimise LinkedIn profile <span>↗</span></button>
+            <div id="linkedin-message" class="message"></div>
+            <div id="linkedin-results" hidden>
+                <div class="recommendations"><h4>Suggested headline</h4><p id="linkedin-headline"></p><button class="copy-button" data-copy="linkedin-headline">Copy headline</button></div>
+                <div class="recommendations"><h4>Suggested About section</h4><p id="linkedin-about"></p><button class="copy-button" data-copy="linkedin-about">Copy About section</button></div>
+                <div class="recommendations"><h4>Detected skills</h4><div id="linkedin-skills" class="skill-list"></div></div>
+                <div class="recommendations"><h4>Recommendations</h4><ul id="linkedin-recommendations"></ul></div>
+            </div>
+        </section>
 
-    <div id="interview-message" class="message"></div>
-
-    <div id="interview-results" hidden>
-
-        <div class="interview-summary">
-            <strong id="interview-count">0 questions</strong>
-            <span>Personalised preparation</span>
-        </div>
-
-        <div id="interview-questions"></div>
-
-        <div class="recommendations">
-            <h4>Preparation advice</h4>
-            <p id="preparation-advice"></p>
-        </div>
-
-    </div>
-
-</section>
-
-<section class="panel linkedin-panel" id="linkedin-section">
-    <div class="panel-heading">
-        <div>
-            <p class="eyebrow">STEP 04</p>
-            <h3>LinkedIn Profile Optimiser</h3>
-        </div>
-        <span class="panel-icon">✦</span>
-    </div>
-
-    <p class="muted">
-        Analyse your LinkedIn profile and get recommendations
-        to improve your professional presence.
-    </p>
-
-    <label for="linkedin-profile">Paste your LinkedIn profile text</label>
-    <textarea
-        id="linkedin-profile"
-        placeholder="Paste your LinkedIn headline, About section, experience, education and skills..."
-        rows="8"
-    ></textarea>
-
-    <button class="primary-button" id="optimise-linkedin-button">
-        Optimise LinkedIn Profile
-    </button>
-
-    <div id="linkedin-message" class="message"></div>
-
-    <div id="linkedin-results" hidden>
-        <div class="recommendations">
-            <h4>Suggested headline</h4>
-            <p id="linkedin-headline"></p>
-        </div>
-
-        <div class="recommendations">
-            <h4>Suggested About section</h4>
-            <p id="linkedin-about"></p>
-        </div>
-
-        <div class="recommendations">
-            <h4>Detected skills</h4>
-            <div id="linkedin-skills"></div>
-        </div>
-
-        <div class="recommendations">
-            <h4>Recommendations</h4>
-            <ul id="linkedin-recommendations"></ul>
-        </div>
-    </div>
-</section>
-
-        <footer>
-            CareerAI · AI-powered career development
-        </footer>
-
+        <footer><a href="#overview" class="brand"><span class="brand-icon">C.</span> CAREER<span class="lime">OS</span></a><span>DESIGNED FOR WHAT'S NEXT. © 2026</span></footer>
     </main>
 </div>
 
+<script src="js/app.js"></script>
 </body>
 </html>

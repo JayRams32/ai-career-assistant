@@ -3,86 +3,97 @@ const API_BASE_URL = "http://127.0.0.1:8000";
 
 let resumeData = null;
 
-const fileInput = document.getElementById("resume-file");
-const uploadButton = document.getElementById("upload-button");
-const jobButton = document.getElementById("analyse-job-button");
-const uploadArea = document.getElementById("upload-area");
+const $ = id => document.getElementById(id);
 
-function showMessage(elementId, message, type = "") {
-    const element = document.getElementById(elementId);
+function showMessage(id, message, type = "") {
+    const element = $(id);
+    if (!element) return;
     element.textContent = message;
     element.className = `message ${type}`;
 }
 
-function createSkillTags(containerId, skills, type = "") {
-    const container = document.getElementById(containerId);
+function getErrorMessage(response) {
+    return response.json().then(data => {
+        if (typeof data.detail === "string") return data.detail;
+        return JSON.stringify(data.detail || data);
+    }).catch(() => `Request failed (${response.status})`);
+}
+
+function createSkillTags(skills, container) {
     container.replaceChildren();
-
-    if (!skills || skills.length === 0) {
-        const empty = document.createElement("span");
-        empty.className = "muted";
-        empty.textContent = "None identified.";
-        container.appendChild(empty);
-        return;
-    }
-
-    skills.forEach(skill => {
+    (skills || []).forEach(skill => {
         const tag = document.createElement("span");
-        tag.className = `skill-tag ${type}`;
+        tag.className = "skill-tag";
         tag.textContent = skill;
         container.appendChild(tag);
     });
 }
 
-async function getErrorMessage(response) {
-    try {
-        const data = await response.json();
-        return data.detail || "Something went wrong.";
-    } catch {
-        return "Could not communicate with the server.";
+function renderSection(id, content) {
+    const element = $(id);
+    element.replaceChildren();
+
+    if (!content || (Array.isArray(content) && !content.length)) {
+        element.textContent = "No information detected.";
+        return;
     }
+
+    const values = Array.isArray(content) ? content : [content];
+
+    values.forEach(item => {
+        const p = document.createElement("p");
+        p.textContent = typeof item === "string"
+            ? item
+            : JSON.stringify(item);
+        element.appendChild(p);
+    });
 }
 
+function setLoading(button, loading, text) {
+    button.disabled = loading;
+    button.textContent = loading ? text : button.dataset.originalText;
+}
 
-// File selection
+// Save button labels.
+document.querySelectorAll(".primary-button").forEach(button => {
+    button.dataset.originalText = button.textContent.trim();
+});
+
+// File selection and drag/drop.
+const fileInput = $("resume-file");
+const dropZone = $("drop-zone");
+
 fileInput.addEventListener("change", () => {
     const file = fileInput.files[0];
-
-    if (!file) return;
-
-    document.getElementById("file-name").textContent = file.name;
-    showMessage("upload-message", "");
+    $("file-name").textContent = file ? file.name : "No file selected";
 });
 
-
-// Drag and drop
-uploadArea.addEventListener("dragover", event => {
-    event.preventDefault();
-    uploadArea.classList.add("dragging");
+["dragenter", "dragover"].forEach(event => {
+    dropZone.addEventListener(event, e => {
+        e.preventDefault();
+        dropZone.classList.add("dragging");
+    });
 });
 
-uploadArea.addEventListener("dragleave", () => {
-    uploadArea.classList.remove("dragging");
+["dragleave", "drop"].forEach(event => {
+    dropZone.addEventListener(event, e => {
+        e.preventDefault();
+        dropZone.classList.remove("dragging");
+    });
 });
 
-uploadArea.addEventListener("drop", event => {
-    event.preventDefault();
-    uploadArea.classList.remove("dragging");
-
-    const file = event.dataTransfer.files[0];
-
+dropZone.addEventListener("drop", e => {
+    const file = e.dataTransfer.files[0];
     if (!file) return;
 
     const transfer = new DataTransfer();
     transfer.items.add(file);
     fileInput.files = transfer.files;
-
-    fileInput.dispatchEvent(new Event("change"));
+    $("file-name").textContent = file.name;
 });
 
-
-// Resume upload
-uploadButton.addEventListener("click", async () => {
+// Resume upload.
+$("upload-button").addEventListener("click", async () => {
     const file = fileInput.files[0];
 
     if (!file) {
@@ -90,176 +101,112 @@ uploadButton.addEventListener("click", async () => {
         return;
     }
 
-    if (!file.name.toLowerCase().endsWith(".pdf")) {
+    if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
         showMessage("upload-message", "Only PDF files are supported.", "error");
         return;
     }
 
     if (file.size > 5 * 1024 * 1024) {
-        showMessage("upload-message", "Maximum file size is 5 MB.", "error");
+        showMessage("upload-message", "File must be smaller than 5MB.", "error");
         return;
     }
 
-    const formData = new FormData();
-    formData.append("file", file);
-
-    uploadButton.disabled = true;
-    uploadButton.textContent = "Analysing resume...";
+    const button = $("upload-button");
+    button.disabled = true;
+    button.textContent = "Analysing resume...";
 
     try {
+        const formData = new FormData();
+        formData.append("file", file);
+
         const response = await fetch(`${API_BASE_URL}/resume/upload`, {
             method: "POST",
             body: formData
         });
 
-        if (!response.ok) {
-            throw new Error(await getErrorMessage(response));
-        }
+        if (!response.ok) throw new Error(await getErrorMessage(response));
 
-        const result = await response.json();
-        resumeData = result;
+        resumeData = await response.json();
 
-        const analysis = result.analysis;
+        const analysis = resumeData.analysis;
+        $("resume-status").textContent = "Analysed";
+        $("skills-count").textContent = analysis.technical_skills.length;
 
-        document.getElementById("resume-status").textContent = "Analysed";
-        document.getElementById("skills-count").textContent =
-            analysis.technical_skills.length;
+        createSkillTags(analysis.technical_skills, $("resume-skills"));
 
-        createSkillTags("resume-skills", analysis.technical_skills);
+        const sections = analysis.sections || {};
+        renderSection("education-content", sections.education);
+        renderSection("experience-content", sections.experience);
+        renderSection("projects-content", sections.projects);
+        renderSection("certifications-content", sections.certifications);
 
-        const sections = analysis.resume_sections;
-
-        document.getElementById("education-content").textContent =
-            sections.education || "No education section detected.";
-
-        document.getElementById("experience-content").textContent =
-            sections.experience || "No experience section detected.";
-
-        document.getElementById("projects-content").textContent =
-            sections.projects || "No projects section detected.";
-
-        document.getElementById("certifications-content").textContent =
-            sections.certifications || "No certifications section detected.";
-
-        document.getElementById("resume-results").hidden = false;
-
-        showMessage(
-            "upload-message",
-            "Resume analysed successfully!",
-            "success"
-        );
+        $("resume-results").hidden = false;
+        showMessage("upload-message", "Resume analysed successfully!", "success");
 
     } catch (error) {
         showMessage("upload-message", error.message, "error");
     } finally {
-        uploadButton.disabled = false;
-        uploadButton.textContent = "Analyse Resume";
+        button.disabled = false;
+        button.textContent = button.dataset.originalText;
     }
 });
 
-
-// Job analysis
-jobButton.addEventListener("click", async () => {
+// Job matching.
+$("analyse-job-button").addEventListener("click", async () => {
     if (!resumeData) {
         showMessage("job-message", "Upload your resume first.", "error");
         return;
     }
 
-    const jobDescription = document
-        .getElementById("job-description")
-        .value.trim();
+    const jobDescription = $("job-description").value.trim();
 
     if (!jobDescription) {
-        showMessage("job-message", "Paste a job description first.", "error");
+        showMessage("job-message", "Enter a job description.", "error");
         return;
     }
 
-    const resumeSkills = resumeData.analysis.technical_skills;
-
-    if (!resumeSkills.length) {
-        showMessage(
-            "job-message",
-            "No recognised skills were detected in your resume.",
-            "error"
-        );
-        return;
-    }
-
-    jobButton.disabled = true;
-    jobButton.textContent = "Analysing...";
+    const button = $("analyse-job-button");
+    button.disabled = true;
+    button.textContent = "Calculating match...";
 
     try {
         const response = await fetch(`${API_BASE_URL}/jobs/analyze`, {
             method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-                resume_skills: resumeSkills,
+                resume_skills: resumeData.analysis.technical_skills,
                 job_description: jobDescription
             })
         });
 
-        if (!response.ok) {
-            throw new Error(await getErrorMessage(response));
-        }
+        if (!response.ok) throw new Error(await getErrorMessage(response));
 
         const result = await response.json();
-        const percentage = result.match_percentage;
 
-        document.getElementById("match-percentage").textContent =
-            `${percentage}%`;
+        $("empty-results").hidden = true;
+        $("analysis-results").hidden = false;
 
-        document.getElementById("match-stat").textContent =
-            `${percentage}%`;
+        const score = Number(result.match_percentage || 0);
+        $("match-percentage").textContent = `${score.toFixed(2)}%`;
+        $("match-ring-value").textContent = `${score.toFixed(0)}%`;
+        $("match-stat").textContent = `${score.toFixed(0)}%`;
+        $("match-summary").textContent =
+            `${result.matching_skills.length} skills matched out of ${
+                result.required_skills.length + result.preferred_skills.length
+            } identified requirements.`;
 
-        document.getElementById("match-circle").style.background =
-            `conic-gradient(var(--green) ${percentage * 3.6}deg, #293650 0deg)`;
+        createSkillTags(result.matching_skills, $("matching-skills"));
+        createSkillTags(result.missing_skills, $("missing-skills"));
+        createSkillTags(result.required_missing_skills, $("required-missing-skills"));
+        createSkillTags(result.preferred_missing_skills, $("preferred-missing-skills"));
 
-        document.getElementById("match-summary").textContent =
-            `${result.matching_skills.length} of ${result.required_skills.length + result.preferred_skills.length} recognised skills match your resume.`;
+        const recommendations = $("recommendations-list");
+        recommendations.replaceChildren();
 
-        createSkillTags(
-            "matching-skills",
-            result.matching_skills,
-            "match"
-        );
-
-        createSkillTags(
-            "missing-skills",
-            result.missing_skills,
-            "missing"
-        );
-
-        createSkillTags(
-            "required-missing-skills",
-            result.required_missing_skills,
-            "missing"
-        );
-
-        createSkillTags(
-            "preferred-missing-skills",
-            result.preferred_missing_skills,
-            "missing"
-        );
-
-        const recommendationList =
-            document.getElementById("recommendations-list");
-
-        recommendationList.replaceChildren();
-
-        result.recommendations.forEach(recommendation => {
-            const item = document.createElement("li");
-            item.textContent = recommendation;
-            recommendationList.appendChild(item);
-        });
-
-        document.getElementById("empty-results").hidden = true;
-        document.getElementById("analysis-results").hidden = false;
-
-        document.getElementById("results-section").scrollIntoView({
-            behavior: "smooth",
-            block: "start"
+        (result.recommendations || []).forEach(item => {
+            const li = document.createElement("li");
+            li.textContent = item;
+            recommendations.appendChild(li);
         });
 
         showMessage("job-message", "Job analysis completed!", "success");
@@ -267,94 +214,47 @@ jobButton.addEventListener("click", async () => {
     } catch (error) {
         showMessage("job-message", error.message, "error");
     } finally {
-        jobButton.disabled = false;
-        jobButton.textContent = "Find My Skill Gaps";
+        button.disabled = false;
+        button.textContent = button.dataset.originalText;
     }
 });
 
-
-// Backend health check
-async function checkBackend() {
-    const status = document.querySelector(".status-pill");
-
-    try {
-        const response = await fetch(`${API_BASE_URL}/health`);
-
-        if (!response.ok) throw new Error();
-
-        status.innerHTML =
-            '<span class="status-dot"></span> System online';
-
-    } catch {
-        status.textContent = "Backend offline";
-        status.style.color = "var(--red)";
-    }
-}
-
-checkBackend();
-
-
-const interviewButton = document.getElementById(
-    "generate-interview-button"
-);
-
-interviewButton.addEventListener("click", async () => {
-
+// Interview preparation.
+$("generate-interview-button").addEventListener("click", async () => {
     if (!resumeData) {
-        showMessage(
-            "interview-message",
-            "Upload your resume first.",
-            "error"
-        );
+        showMessage("interview-message", "Upload your resume first.", "error");
         return;
     }
 
-    const jobDescription = document
-        .getElementById("job-description")
-        .value.trim();
+    const jobDescription = $("job-description").value.trim();
 
     if (!jobDescription) {
-        showMessage(
-            "interview-message",
-            "Enter a job description first.",
-            "error"
-        );
+        showMessage("interview-message", "Enter a job description first.", "error");
         return;
     }
 
-    interviewButton.disabled = true;
-    interviewButton.textContent = "Generating questions...";
+    const button = $("generate-interview-button");
+    button.disabled = true;
+    button.textContent = "Generating questions...";
 
     try {
-        const response = await fetch(
-            `${API_BASE_URL}/interview/generate`,
-            {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    resume_skills: resumeData.analysis.technical_skills,
-                    job_description: jobDescription,
-                    resume_text: resumeData.extracted_text
-                })
-            }
-        );
+        const response = await fetch(`${API_BASE_URL}/interview/generate`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                resume_skills: resumeData.analysis.technical_skills,
+                job_description: jobDescription,
+                resume_text: resumeData.extracted_text
+            })
+        });
 
-        if (!response.ok) {
-            throw new Error(await getErrorMessage(response));
-        }
+        if (!response.ok) throw new Error(await getErrorMessage(response));
 
         const result = await response.json();
-
-        const container = document.getElementById(
-            "interview-questions"
-        );
-
+        const container = $("interview-questions");
         container.replaceChildren();
 
         result.questions.forEach((item, index) => {
-
             const card = document.createElement("article");
             card.className = "question-card";
 
@@ -363,7 +263,7 @@ interviewButton.addEventListener("click", async () => {
             category.textContent = item.category;
 
             const heading = document.createElement("h4");
-            heading.textContent = `Question ${index + 1}`;
+            heading.textContent = `QUESTION ${String(index + 1).padStart(2, "0")}`;
 
             const question = document.createElement("p");
             question.className = "question-text";
@@ -381,110 +281,93 @@ interviewButton.addEventListener("click", async () => {
             container.appendChild(card);
         });
 
-        document.getElementById("interview-count").textContent =
-            `${result.total_questions} questions generated`;
+        $("interview-count").textContent = `${result.total_questions} questions generated`;
+        $("preparation-advice").textContent = result.preparation_advice;
+        $("interview-results").hidden = false;
 
-        document.getElementById("preparation-advice").textContent =
-            result.preparation_advice;
-
-        document.getElementById("interview-results").hidden = false;
-
-        showMessage(
-            "interview-message",
-            "Interview questions generated successfully!",
-            "success"
-        );
-
-        document.getElementById("interview-section").scrollIntoView({
-            behavior: "smooth"
-        });
+        showMessage("interview-message", "Interview questions generated!", "success");
 
     } catch (error) {
-        showMessage(
-            "interview-message",
-            error.message,
-            "error"
-        );
+        showMessage("interview-message", error.message, "error");
     } finally {
-        interviewButton.disabled = false;
-        interviewButton.textContent = "Generate Interview Questions";
+        button.disabled = false;
+        button.textContent = button.dataset.originalText;
     }
 });
 
-
-const linkedinButton = document.getElementById("optimise-linkedin-button");
-
-linkedinButton.addEventListener("click", async () => {
-    const profileText = document.getElementById("linkedin-profile").value.trim();
+// LinkedIn optimiser.
+$("optimise-linkedin-button").addEventListener("click", async () => {
+    const profileText = $("linkedin-profile").value.trim();
 
     if (!profileText) {
         showMessage("linkedin-message", "Paste your LinkedIn profile first.", "error");
         return;
     }
 
-    linkedinButton.disabled = true;
-    linkedinButton.textContent = "Analysing profile...";
+    const button = $("optimise-linkedin-button");
+    button.disabled = true;
+    button.textContent = "Optimising profile...";
 
     try {
         const response = await fetch(`${API_BASE_URL}/linkedin/optimise`, {
             method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                profile_text: profileText
-            })
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ profile_text: profileText })
         });
 
-        if (!response.ok) {
-            throw new Error(await getErrorMessage(response));
-        }
+        if (!response.ok) throw new Error(await getErrorMessage(response));
 
         const result = await response.json();
 
-        document.getElementById("linkedin-headline").textContent = result.headline;
-        document.getElementById("linkedin-about").textContent = result.about;
+        $("linkedin-headline").textContent = result.headline;
+        $("linkedin-about").textContent = result.about;
 
-        const skillsContainer = document.getElementById("linkedin-skills");
+        createSkillTags(result.detected_skills, $("linkedin-skills"));
 
-if (!skillsContainer) {
-    throw new Error("LinkedIn skills container is missing from index.html.");
-}
-
-skillsContainer.replaceChildren();
-
-result.detected_skills.forEach(skill => {
-    const span = document.createElement("span");
-    span.className = "skill-tag";
-    span.textContent = skill;
-    skillsContainer.appendChild(span);
-});
-
-        const recommendations = document.getElementById("linkedin-recommendations");
-        recommendations.replaceChildren();
+        const list = $("linkedin-recommendations");
+        list.replaceChildren();
 
         result.recommendations.forEach(item => {
             const li = document.createElement("li");
             li.textContent = item;
-            recommendations.appendChild(li);
+            list.appendChild(li);
         });
 
-        document.getElementById("linkedin-results").hidden = false;
-
-        showMessage(
-            "linkedin-message",
-            "LinkedIn profile analysed successfully!",
-            "success"
-        );
-
-        document.getElementById("linkedin-section").scrollIntoView({
-            behavior: "smooth"
-        });
+        $("linkedin-results").hidden = false;
+        showMessage("linkedin-message", "LinkedIn profile analysed successfully!", "success");
 
     } catch (error) {
         showMessage("linkedin-message", error.message, "error");
     } finally {
-        linkedinButton.disabled = false;
-        linkedinButton.textContent = "Optimise LinkedIn Profile";
+        button.disabled = false;
+        button.textContent = button.dataset.originalText;
     }
 });
+
+// Copy generated LinkedIn text.
+document.querySelectorAll(".copy-button").forEach(button => {
+    button.addEventListener("click", async () => {
+        const text = $(button.dataset.copy).textContent;
+
+        try {
+            await navigator.clipboard.writeText(text);
+            button.textContent = "Copied!";
+            setTimeout(() => button.textContent = "Copy text", 1800);
+        } catch {
+            button.textContent = "Copy unavailable";
+        }
+    });
+});
+
+// Backend health indicator.
+async function checkBackend() {
+    try {
+        const response = await fetch(`${API_BASE_URL}/health`);
+        if (!response.ok) throw new Error("Offline");
+    } catch {
+        document.querySelector(".top-right").innerHTML =
+            '<span style="color:#ff9859">● Backend unavailable</span><div class="avatar">C</div>';
+    }
+}
+
+checkBackend();
